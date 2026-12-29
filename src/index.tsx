@@ -1,7 +1,8 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import './index.css';
-import App from './App';
+// This branch serves the doubles-only site. The full app is still in ./App
+import App from './site/DoublesApp';
 import reportWebVitals from './reportWebVitals';
 
 const root = ReactDOM.createRoot(
