@@ -27,7 +27,11 @@ const SlpSelector: React.FC<SlpSelectorProps> = ({
         width: '90%',
         paddingBottom: '0.8em',
       }}>
-        <p>You can usually find it at: {'"C:/Users/<username>/Documents/Slippi"'}</p>
+        <p>You can usually find it at:</p>
+        <ul className="list-disc pl-6">
+          <li>Windows: {'"C:/Users/<username>/Documents/Slippi"'}</li>
+          <li>Linux: {'"/home/<username>/Slippi"'}</li>
+        </ul>
         <p>Select the folder itself, not its contents</p>
         <p>And don't worry, <b>no files will be uploaded</b> to any server</p>
       </div>
