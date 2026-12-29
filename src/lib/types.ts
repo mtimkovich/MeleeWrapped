@@ -176,10 +176,38 @@ interface OverallType {
   beneficialTradeRatio: RatioType;
 }
 
-export interface Result {
+export interface SinglesResult {
   metadata: Metadata;
   stats: Stats;
+  doubles?: undefined;
 }
+
+export interface DoublesPlayer {
+  code: string;
+  netplay: string;
+  team: number;
+  char: string;
+}
+
+export interface DoublesGame {
+  players: DoublesPlayer[];
+  winner: number; // Team ID
+}
+
+export interface DoublesResult {
+  metadata: Metadata;
+  doubles: DoublesGame;
+}
+
+export type Result = SinglesResult | DoublesResult;
+
+export type DoublesData = {
+  games: number;
+  playtime: number;
+  winrate: number;
+  teammates: Array<Feature>;
+  my_chars: Array<Feature>;
+};
 
 export interface PlayerNames {
   code: string;
@@ -241,4 +269,5 @@ export type CleanData = {
   my_chars: Array<Feature>;
   op_chars: Array<Feature>;
   unique_opponents: number;
+  doubles?: DoublesData | null; // Missing from wraps saved before doubles
 };

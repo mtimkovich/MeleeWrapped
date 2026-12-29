@@ -1,9 +1,12 @@
 import { STAGE_DATA, CHAR_DATA } from './game_data';
+import { getDoublesData }        from './doubles';
 import {
   Metadata,
   Stock,
   Feature,
   Result,
+  SinglesResult,
+  DoublesResult,
   Nemesis,
   MatchInfo,
   Data,
@@ -11,14 +14,14 @@ import {
   PlayerNames,
 }                                from './types';
 
-const hasOneOfTheCodes = (codes: Array<string>) => (result: Result) => {
+const hasOneOfTheCodes = (codes: Array<string>) => (result: SinglesResult) => {
   const { metadata } = result;
   const player_0_code = metadata.players[0].names.code;
   const player_1_code = metadata.players[1].names.code;
   return codes.includes(player_0_code) || codes.includes(player_1_code);
 };
 
-const getWinner = (result: Result) => {
+const getWinner = (result: SinglesResult) => {
   const { stats } = result;
   const player_0_deaths = stats.stocks.filter(
     (stock: Stock) => stock.endFrame !== null && stock.playerIndex === 0
@@ -51,7 +54,7 @@ const getWinner = (result: Result) => {
 const getChar = (metadata: Metadata, index: 0 | 1): number =>
   parseInt(Object.keys(metadata.players[index].characters)[0]);
 
-const getMatchInfo = (codes: Array<string>) => (result: Result): MatchInfo => {
+const getMatchInfo = (codes: Array<string>) => (result: SinglesResult): MatchInfo => {
   const { metadata, stats } = result;
   const player_code = metadata.players[0].names.code;
   const player_index = codes.includes(player_code) ? 0 : 1;
@@ -167,14 +170,19 @@ const sortNames = (nemesis: Nemesis[]) => nemesis.map((nem) => ({
 
 export const getData = (valid_results: Array<Result>, codes: Array<string>): (CleanData | null) => {
   if (valid_results.length === 0) return null;
-  const clean_results = valid_results.filter(hasOneOfTheCodes(codes));
+  const singles = valid_results.filter((r): r is SinglesResult => !r.doubles);
+  const clean_results = singles.filter(hasOneOfTheCodes(codes));
+  const doubles = getDoublesData(
+    valid_results.filter((r): r is DoublesResult => !!r.doubles),
+    codes,
+  );
 
   const match_info = clean_results.map(getMatchInfo(codes));
   const data = synthetizeData(match_info, clean_results.length);
 
   const [ nemesis, stages, my_chars, op_chars ] = ['nemesis', 'stages', 'my_chars', 'op_chars']
     .map(getRelevantData(data));
-  const winrate = data.wins/clean_results.length;
+  const winrate = clean_results.length ? data.wins/clean_results.length : 0;
   const unique_opponents = new Set(match_info.map(({ opponent_name }) => opponent_name.code)).size;
 
   const res = {
@@ -191,6 +199,7 @@ export const getData = (valid_results: Array<Result>, codes: Array<string>): (Cl
     my_chars,
     op_chars,
     unique_opponents,
+    doubles,
   };
   console.log('Data', res);
   return res;

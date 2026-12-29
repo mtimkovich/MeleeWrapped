@@ -7,6 +7,7 @@ import { Result } from '../lib/types';
 import {
   getAllCodes,
   getName,
+  getOwnCode,
 }                 from '../lib/codes';
 
 interface CodeInputProps {
@@ -30,14 +31,12 @@ const CodeInput: React.FC<CodeInputProps> = ({
   , [all_codes]);
 
   useEffect(() => {
-    const best_code = sorted_codes[0];
-    // Only one option, choose that one
-    if (best_code[1] === results.length) {
-      const name = getName(results, [best_code[0]]);
-      setCodes([best_code[0]]);
-      setName(name);
+    const code = getOwnCode(results);
+    if (code) {
+      setCodes([code]);
+      setName(getName(results, [code]));
     }
-  }, [results, setCodes, sorted_codes, setName]);
+  }, [results, setCodes, setName]);
 
   const codeButtonOnClick = (code: string) => {
     if (selected_codes.includes(code)) {

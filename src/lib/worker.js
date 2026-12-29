@@ -1,5 +1,6 @@
 import { SlippiGame } from "@slippi/slippi-js";
 import { current_year } from "./year";
+import { readDoublesGame } from "./doubles";
 
 declare var FileReaderSync: any;
 declare var self: any;
@@ -8,21 +9,18 @@ const invalidMetadata = metadata => {
   if (!metadata || !metadata.lastFrame) return true;
   if (metadata.lastFrame < 60*40) return true;
   if (!metadata.startAt?.startsWith(String(current_year))) return true;
-  if (Object.keys(metadata.players).length !== 2) return true;
-  if (!metadata.players[0]?.names?.netplay) return true;
-  if (!metadata.players[0]?.names?.code)    return true;
-  if (!metadata.players[1]?.names?.netplay) return true;
-  if (!metadata.players[1]?.names?.code)    return true;
-  const char_p0 = Object.keys(metadata.players[0].characters)[0];
-  if (char_p0 > 26) return true;
-  const char_p1 = Object.keys(metadata.players[1].characters)[0];
-  if (char_p1 > 26) return true;
-  return false;
+  const players = Object.values(metadata.players);
+  // Singles (on ports 1 and 2) or doubles
+  if (players.length === 2 && !(metadata.players[0] && metadata.players[1])) return true;
+  if (players.length !== 2 && players.length !== 4) return true;
+  return players.some(({ names, characters }) =>
+    !names?.netplay || !names?.code || Object.keys(characters)[0] > 26
+  );
 };
 
 const VALID_STAGE_IDs = [2, 3, 8, 28, 31, 32];
 const invalidStats = ({ stocks, inputs }, settings) => {
-  if (settings.is_teams) return true;
+  if (settings.isTeams) return true;
   if (!VALID_STAGE_IDs.includes(settings.stageId)) return true;
   if (![2, 8].includes(settings.gameMode)) return true;
 
@@ -39,6 +37,19 @@ const invalidStats = ({ stocks, inputs }, settings) => {
   return false;
 };
 
+const processDoubles = (game, metadata) => {
+  const settings = game.getSettings();
+  if (!settings.isTeams) return null;
+  if (!VALID_STAGE_IDs.includes(settings.stageId)) return null;
+  if (![2, 8].includes(settings.gameMode)) return null;
+
+  // getStats() only handles two players, so we don't call it here
+  const doubles = readDoublesGame(
+    settings.players, metadata, game.getLatestFrame(), game.getGameEnd()
+  );
+  return doubles && { metadata, doubles };
+};
+
 const reader = new FileReaderSync();
 const processGame = file => {
   try {
@@ -47,6 +58,7 @@ const processGame = file => {
 
     const metadata = game.getMetadata();
     if (invalidMetadata(metadata)) return null;
+    if (Object.keys(metadata.players).length === 4) return processDoubles(game, metadata);
     const settings = game.getSettings();
     const stats = game.getStats();
     const lf = game.getLatestFrame();

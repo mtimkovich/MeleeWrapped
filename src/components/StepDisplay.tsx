@@ -2,27 +2,27 @@ import useInterval             from '../lib/useInterval';
 
 interface Props {
   main_progress: number;
+  number_steps: number;
   setMainProgress: (progress: number) => void;
 }
 
 const STEP_LENGTH_SECONDS = 20;
 const PROGRESS_JUMP = 5;
-const NUMBER_STEPS = 6;
 
 const interval_timer = (STEP_LENGTH_SECONDS * 1000) / 100 * PROGRESS_JUMP;
 
-const StepDisplay: React.FC<Props> = ({ main_progress, setMainProgress }) => {
+const StepDisplay: React.FC<Props> = ({ main_progress, number_steps, setMainProgress }) => {
 
   useInterval(
     () => {
-      if (main_progress < NUMBER_STEPS*100) {
+      if (main_progress < number_steps*100) {
         setMainProgress(main_progress + PROGRESS_JUMP);
       }
     },
     interval_timer,
   );
 
-  const bar_width = (main_progress / (100 * NUMBER_STEPS)) * 100 + "%";
+  const bar_width = (main_progress / (100 * number_steps)) * 100 + "%";
 
   return <div style={{
     position: 'absolute',

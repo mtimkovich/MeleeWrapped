@@ -72,8 +72,24 @@ const NemesisLine: React.FC<CompleteDisplayLineProps> = ({ data }) => {
   </div>);
 };
 
+// For players with no singles games
+const DoublesSummary: React.FC<CompleteDisplayLineProps> = ({ data }) => {
+  const { games, winrate, teammates, my_chars } = data.doubles!;
+  const highlight = { color: "var(--accent-yellow)" };
+
+  return (<div className="flex flex-col items-center justify-center w-full h-full"
+    style={{fontSize: '1.4em', marginBottom: '1.5em'}}
+  >
+    <span>You played <b style={highlight}>{games}</b> doubles games</span>
+    <span>and won <b style={highlight}>{Math.floor(winrate * 1000)/10}%</b> of them.</span>
+    <span>Your top teammate was <b style={highlight}>{teammates[0].name}</b>,</span>
+    <span>and you mostly played <b style={highlight}>{my_chars[0].name}</b>.</span>
+    <CornerIcon char_name={my_chars[0].name} place_left scale_down/>
+  </div>);
+};
+
 export const CompleteDisplay: React.FC<CompleteDisplayProps> = ({ data, slippigg_elo }) =>
-  (<div
+  !data.games ? <DoublesSummary data={data}/> : (<div
     className="flex flex-col items-center justify-center w-full h-full"
     style={{fontSize: '1.4em', marginBottom: '1.5em'}}
   >
