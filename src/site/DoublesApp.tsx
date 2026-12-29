@@ -19,6 +19,8 @@ import { Result, DoublesResult } from '../lib/types';
 
 // DoublesDisplay fades itself out past this, so stop here and leave it up
 const SLIDE_END = 90;
+// The teammate bars take 3.4s to grow, and fast forwarding starts them late
+const CAPTURE_DELAY_MS = 4000;
 
 const DoublesApp = () => {
   const [ results, setResults ]   = useState<Array<Result>>([]);
@@ -45,7 +47,7 @@ const DoublesApp = () => {
     const timeout = setTimeout(async () => {
       const blob = card_ref.current && await screenshotAndCopy(card_ref.current, false);
       if (blob) setImageUrl(URL.createObjectURL(blob));
-    }, 1000);
+    }, CAPTURE_DELAY_MS);
     return () => { clearTimeout(timeout); setImageUrl(''); };
   }, [done]);
 
