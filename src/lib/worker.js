@@ -1,6 +1,8 @@
 import { SlippiGame } from "@slippi/slippi-js";
 import { current_year } from "./year";
 import { readDoublesGame } from "./doubles";
+import { getPlayerStats } from "./doublesStats";
+import { STAGE_DATA } from "./game_data";
 
 declare var FileReaderSync: any;
 declare var self: any;
@@ -47,7 +49,10 @@ const processDoubles = (game, metadata) => {
   const doubles = readDoublesGame(
     settings.players, metadata, game.getLatestFrame(), game.getGameEnd()
   );
-  return doubles && { metadata, doubles };
+  if (!doubles) return null;
+  doubles.stage = STAGE_DATA[settings.stageId];
+  doubles.stats = getPlayerStats(game.parser.getFrames(), settings.players); // No getter on the game
+  return { metadata, doubles };
 };
 
 const reader = new FileReaderSync();

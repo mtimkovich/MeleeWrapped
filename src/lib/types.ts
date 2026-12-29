@@ -192,6 +192,17 @@ export interface DoublesPlayer {
 export interface DoublesGame {
   players: DoublesPlayer[];
   winner: number; // Team ID
+  stage?: string;
+  stats?: PlayerStats[]; // Same order as players
+}
+
+export interface PlayerStats {
+  inputs: number;
+  frames: number; // Frames they were alive for
+  openings: number;
+  neutral_wins: number;
+  kills: number;
+  damage: number;
 }
 
 export interface DoublesResult {
@@ -207,6 +218,15 @@ export type DoublesData = {
   winrate: number;
   teammates: Array<Feature>;
   my_chars: Array<Feature>;
+  op_chars: Array<Feature>;
+  stages: Array<Feature>;
+  nemesis: Array<Nemesis>;
+  unique_opponents: number;
+  apm: number;
+  damage_per_opening: number;
+  openings_per_kill: number;
+  neutral_win_ratio: number; // Your team's share
+  kill_count: number;
 };
 
 export interface PlayerNames {

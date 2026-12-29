@@ -5,10 +5,11 @@ import AnimatedText      from '../AnimatedText';
 import CornerIcon        from './CornerIcon';
 
 interface Props {
-  data: CleanData;
+  data: Pick<CleanData, 'apm' | 'damage_per_opening' | 'neutral_win_ratio' | 'openings_per_kill' | 'kill_count'>;
   prev_year_data: CleanData | null;
   main_progress: number;
   current_year: number;
+  neutral_subject?: string;
 };
 
 const APM_MESSAGES = [
@@ -25,7 +26,7 @@ const APM_MESSAGES = [
   "Is that even possible? 🚀",
 ];
 
-const getTexts = (data: CleanData, prev_year_data: CleanData | null, current_year: number) => {
+const getTexts = (data: Pick<CleanData, 'apm' | 'damage_per_opening' | 'neutral_win_ratio' | 'openings_per_kill' | 'kill_count'>, prev_year_data: CleanData | null, current_year: number, neutral_subject: string) => {
   const {
     apm,
     damage_per_opening,
@@ -47,7 +48,7 @@ const getTexts = (data: CleanData, prev_year_data: CleanData | null, current_yea
         {APM_MESSAGES[Math.floor(apm/100)]}
       </span>),
       (<span>
-        You won neutral on 
+        {neutral_subject} won neutral on 
         <span style={{color: "var(--accent-yellow)"}}><b> {Math.floor(neutral_win_ratio * 1000)/10}% </b></span>
         of your exchanges.<br/>
       </span>),
@@ -88,7 +89,7 @@ const getTexts = (data: CleanData, prev_year_data: CleanData | null, current_yea
       {APM_MESSAGES[Math.floor(apm/100)]}
     </span>),
     (<span>
-      You won neutral on 
+      {neutral_subject} won neutral on 
       <span style={{color: "var(--accent-yellow)"}}><b> {Math.floor(neutral_win_ratio * 1000)/10}% </b></span>
       of your exchanges.<br/>
     </span>),
@@ -112,10 +113,10 @@ const getTexts = (data: CleanData, prev_year_data: CleanData | null, current_yea
   ];
 };
 
-export const DetailsDisplay: React.FC<Props> = ({ data, prev_year_data, main_progress, current_year }) => {
+export const DetailsDisplay: React.FC<Props> = ({ data, prev_year_data, main_progress, current_year, neutral_subject = 'You' }) => {
   const partial_progress = main_progress % 100;
 
-  const texts = useMemo(() => getTexts(data, prev_year_data, current_year), [data, prev_year_data, current_year]);
+  const texts = useMemo(() => getTexts(data, prev_year_data, current_year, neutral_subject), [data, prev_year_data, current_year, neutral_subject]);
 
   return (<>
     <CSSTransition

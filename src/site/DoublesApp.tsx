@@ -12,15 +12,19 @@ import SlpFilesProcessor      from '../components/SlpFilesProcessor';
 import CodeInput              from '../components/CodeInput';
 import StartConfirmation      from '../components/StartConfirmation';
 import { DoublesDisplay }     from '../components/displays/DoublesDisplay';
+import { DetailsDisplay }     from '../components/displays/Details';
+import { CharsDisplay }       from '../components/displays/CharsDisplay';
+import { MusDisplay }         from '../components/displays/MusDisplay';
+import { StagesDisplay }      from '../components/displays/StagesDisplay';
+import { NemesisDisplay }     from '../components/displays/NemesisDisplay';
+import DoublesSummary         from './DoublesSummary';
 import { getDoublesData }     from '../lib/doubles';
 import { screenshotAndCopy }  from '../lib/utils';
 import { current_year }       from '../lib/year';
 import { Result, DoublesResult } from '../lib/types';
 
-// DoublesDisplay fades itself out past this, so stop here and leave it up
-const SLIDE_END = 90;
-// The teammate bars take 3.4s to grow, and fast forwarding starts them late
-const CAPTURE_DELAY_MS = 4000;
+const NUM_SLIDES = 6;
+const END = NUM_SLIDES * 100;
 
 const DoublesApp = () => {
   const [ results, setResults ]   = useState<Array<Result>>([]);
@@ -38,21 +42,26 @@ const DoublesApp = () => {
   , [results, codes]);
   const no_doubles = results.length > 0 &&
     (!results.some(r => r.doubles) || (codes.length > 0 && !data));
-  const playing = started && progress < SLIDE_END;
-  const done = started && progress >= SLIDE_END;
+  const playing = started && progress < END;
+  const done = started && progress >= END;
+  const slide = Math.floor(progress / 100);
 
-  // Make the downloadable image once the slide is complete
+  // Make the downloadable image from the summary at the end
   useEffect(() => {
     if (!done) return;
     const timeout = setTimeout(async () => {
       const blob = card_ref.current && await screenshotAndCopy(card_ref.current, false);
       if (blob) setImageUrl(URL.createObjectURL(blob));
-    }, CAPTURE_DELAY_MS);
+    }, 1000);
     return () => { clearTimeout(timeout); setImageUrl(''); };
   }, [done]);
 
-  const skip = useCallback(() => setProgress(SLIDE_END), []);
-  const restart = useCallback(() => setProgress(0), []);
+  // Skip to the end of this slide, or go back to its start (or the one before)
+  const skip = useCallback(() => setProgress(p => Math.min(Math.floor(p / 100) * 100 + 90, END)), []);
+  const rewind = useCallback(() => setProgress(p => {
+    const current = Math.min(Math.floor(p / 100), NUM_SLIDES - 1);
+    return (p % 100 < 20 && current > 0 && p < END ? current - 1 : current) * 100;
+  }), []);
 
   const content = () => {
     if (no_doubles) return (<div style={{margin: '2em', fontSize: '1.4em'}}>
@@ -63,11 +72,19 @@ const DoublesApp = () => {
     if (!started) return <StartConfirmation setStarted={setStarted} name={name}/>;
 
     return (<div className="flex flex-grow relative" style={{width: '100%', height: '100%'}}>
-      {playing && <StepDisplay main_progress={progress} number_steps={1} setMainProgress={setProgress}/>}
-      <MusicPlayer step={0} muted={muted}/>
+      {playing && <StepDisplay main_progress={progress} number_steps={NUM_SLIDES} setMainProgress={setProgress}/>}
+      {playing && <MusicPlayer step={slide} muted={muted}/>}
       <div className="flex flex-col flex-grow" style={{width: '100%', height: '100%'}}>
-        <DoublesDisplay doubles={data} main_progress={progress} current_year={current_year}/>
-        <div className="absolute" onClick={restart} style={{width: "50%", height: "100%", cursor: "pointer"}}></div>
+        {
+          (slide === 0 && <DoublesDisplay doubles={data} main_progress={progress} current_year={current_year}/>) ||
+          (slide === 1 && <DetailsDisplay data={data} prev_year_data={null} main_progress={progress} current_year={current_year} neutral_subject="Your team"/>) ||
+          (slide === 2 && <CharsDisplay data={data} prev_year_data={null} main_progress={progress}/>) ||
+          (slide === 3 && <MusDisplay data={data} prev_year_data={null} main_progress={progress} current_year={current_year}/>) ||
+          (slide === 4 && <StagesDisplay data={data} prev_year_data={null} main_progress={progress}/>) ||
+          (slide === 5 && <NemesisDisplay data={data} prev_year_data={null} main_progress={progress} current_year={current_year}/>) ||
+          <DoublesSummary doubles={data}/>
+        }
+        <div className="absolute" onClick={rewind} style={{width: "50%", height: "100%", cursor: "pointer"}}></div>
         <div className="absolute" onClick={skip} style={{width: "50%", height: "100%", left: '50%', cursor: 'pointer'}}></div>
       </div>
     </div>);

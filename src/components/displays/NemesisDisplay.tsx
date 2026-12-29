@@ -5,7 +5,7 @@ import BarChart          from './BarChart';
 import CornerIcon        from './CornerIcon';
 
 interface Props {
-  data: CleanData;
+  data: Pick<CleanData, 'nemesis' | 'unique_opponents'>;
   prev_year_data: CleanData | null;
   main_progress: number;
   current_year: number;
